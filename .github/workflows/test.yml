@@ -1,0 +1,36 @@
+name: scRNA-seq Pipeline CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      
+      - name: Install dependencies
+        run: |
+          pip install scanpy igraph leidenalg scipy numpy pandas matplotlib scikit-learn
+      
+      - name: Download data
+        run: python3 scripts/download_data.py
+      
+      - name: Run pipeline
+        run: python3 scripts/qc_pipeline.py data
+      
+      - name: Verify outputs
+        run: |
+          ls -la results/figures/
+          ls -la results/tables/
+          test -f results/figures/umap_clusters.png
+          test -f results/figures/umap_markers.png
+          test -f results/figures/pca_overview.png
